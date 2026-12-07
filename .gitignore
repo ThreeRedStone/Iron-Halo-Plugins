@@ -1,2 +1,3 @@
 **/install.py
-**/.venv
+.venv/
+__pycache__/
