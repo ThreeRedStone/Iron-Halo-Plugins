@@ -1,0 +1,6 @@
+# MCP servers whose tools and resources un offers the model, one [[server]] table each. A project adds its own in .un/mcp.toml.
+# A server's name is derived from its URL's host (and port, when the URL states one) and printed at launch.
+#
+# [[server]]
+# url = "https://api.example.com/mcp"
+# timeout = 60

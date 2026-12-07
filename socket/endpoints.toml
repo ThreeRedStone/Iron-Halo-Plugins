@@ -1,0 +1,11 @@
+# Endpoints socket:send may reach, read on every send; a reinstall keeps this file. Each [endpoints.<name>] needs all four keys:
+#   path    the listener's absolute socket path, in a directory no sandbox jail binds
+#   agents  agent names allowed to send ("main" for the main agent)
+#   roots   absolute project roots allowed to send
+#   timeout seconds for the whole exchange
+#
+# [endpoints.broker]
+# path = "/run/user/1000/cyber_auditor/broker.sock"
+# agents = ["main", "auditor"]
+# roots = ["/home/me/code/cyber_auditor"]
+# timeout = 10

@@ -1,0 +1,43 @@
+[project]
+name = "un-session-manager"
+version = "1.0.0"
+description = "A send-time rolling window over un's message list, for small-context models"
+requires-python = ">=3.12"
+# `un` itself is deliberately NOT a dependency. A plugin is installed alongside un, not on top
+# of it, and declaring it here would let a plugin's version range dictate which un an operator
+# may run.
+#
+# Nothing else either. The knobs are read off the profile core has already parsed; the budget
+# comes from whatever `probe:` the session's adaptor already registers, so there is no wire format
+# here to need a client; and the estimate is a character count, which is what `tiktoken` and a
+# model's own tokenizer are both too heavy to be worth for a number that only has to be
+# conservative.
+dependencies = []
+
+# The aftermarket group. Any distribution may declare it - that is the whole difference between
+# an aftermarket plugin and a stock one, which only un's own pyproject can claim. Installing
+# this is NOT enough to run it: `enable_plugin` in `.un/config.toml` has to name it too, and
+# even then nothing changes until a session names the filter with `--history rolling`.
+#
+# The MODULE is `un_session_manager`, never a bare top-level `session_manager`: that is a name an
+# unrelated package could already hold in the same environment, and whichever sits first on
+# `sys.path` wins - a failure that presents as un talking to the wrong object rather than as an
+# import error.
+#
+# The ENTRY-POINT name is what `un plugins` prints and what `enable_plugin` names, and it is free
+# to be anything. The SERVICE this module registers is not: `core._sent` resolves a named filter
+# under the kind `history:`, so the filter must stay `history:rolling` whatever this distribution
+# is called.
+[project.entry-points."un.plugins"]
+un-session-manager = "un_session_manager"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["un_session_manager.py"]
+
+# Read by install.py: the line printed once the plugin is enabled.
+[tool.un.install]
+next = "Run a session with --history rolling to use it (see README.md)"
