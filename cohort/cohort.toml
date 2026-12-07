@@ -1,0 +1,18 @@
+# Settings for the cohort plugin, read beside un_cohort.py, or, when cohort runs out of process, from the bundle `un plugins add` was given when that bundle holds this file. A reinstall through install.py keeps this file as you left it; a new key shipped here later must be copied in by hand.
+
+# The command `Cohort` `launch` runs to open a lane: an argument list, no shell. Three placeholders are replaced in every argument:
+#   {lane}      the lane's name
+#   {checkout}  the main checkout, the git common dir's parent; the command runs there
+#   {mailbox}   the lane's mailbox folder
+# The command creates the worktree, opens `un chat` in it where you can see it, and sets UN_COHORT={lane} there, so the REPL joins the mailbox when it opens.
+# An example: a worktree `cohort-<name>` on branch `cohort-<name>` beside the checkout, named apart from a lanes lane's `lane-<name>`, its `tests/numbers.json` a link to the checkout's so devsecops' tracker.py claims and closes from one counter (kept out of `git add .` by info/exclude), then `un chat` in a new terminal window. Replace `x-terminal-emulator -e un chat` with your terminal or multiplexer's command that runs `un chat` in the current directory.
+# launch = ["sh", "-c", 'set -e; wt="$1/../cohort-$2"; git -C "$1" worktree add -q "$wt" -b "cohort-$2"; mkdir -p "$1/tests" "$wt/tests"; [ -e "$1/tests/numbers.json" ] || printf "{}\n" > "$1/tests/numbers.json"; ln -sfn "$1/tests/numbers.json" "$wt/tests/numbers.json"; ex="$(git -C "$1" rev-parse --path-format=absolute --git-common-dir)/info/exclude"; mkdir -p "$(dirname "$ex")"; grep -qxF /tests/numbers.json "$ex" 2>/dev/null || echo /tests/numbers.json >> "$ex"; cd "$wt"; UN_COHORT="$2" exec x-terminal-emulator -e un chat', "cohort", "{checkout}", "{lane}"]
+
+# Environment names or prefixes the command needs beyond un's child allowlist, such as the display your terminal opens on.
+# keep_env = ["DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR"]
+
+# Optional: the command `CohortGit close` runs once it has removed a lane's worktree, branch and mailbox, such as a cleanup of the containers, volumes and images the lane's tests left. An argument list, no shell, run in {checkout}; the launch placeholders are replaced, and also:
+#   {worktree}  the lane's worktree folder, gone by then
+# Keep each placeholder its own list element, as below where {worktree} reaches sh as $1, never inside an sh -c string. What it prints is added to close's answer; a failure, a malformed value, or no end within 300 seconds is reported and never refuses or undoes the close. Unset, close runs nothing more.
+# One installed cohort.toml serves every project, so this example runs scripts/worktree.sh clean, ün's own repository's per-checkout cleanup, only in a checkout that has that script:
+# close = ["sh", "-c", 'if [ -x scripts/worktree.sh ]; then exec scripts/worktree.sh clean "$1"; fi', "cohort", "{worktree}"]
